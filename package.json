@@ -1,0 +1,20 @@
+{
+  "name": "pass-recorder",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.31.0",
+  "type": "module",
+  "description": "Client-side microphone recorder for Chrome on Android and iPhone. Saves audio in the browser and as a downloadable file.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.5"
+  }
+}
