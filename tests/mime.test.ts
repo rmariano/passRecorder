@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { extensionForMime, pickRecordingFormat, recordingFilename } from '../src/mime';
+import { extensionForMime, formatUtcStart, pickRecordingFormat, recordingFilename } from '../src/mime';
+import { withUtcStart, type SavedRecording } from '../src/storage';
 
 describe('pickRecordingFormat', () => {
   it('prefers MP4/AAC when the browser supports it', () => {
@@ -33,8 +34,51 @@ describe('extensionForMime', () => {
 });
 
 describe('recordingFilename', () => {
-  it('builds a timestamped pass filename', () => {
-    const name = recordingFilename(new Date(2027, 0, 1, 1, 33, 7), 'm4a');
-    expect(name).toBe('pass-20270101-013307.m4a');
+  it('builds a UTC start timestamp filename', () => {
+    const name = recordingFilename(new Date(Date.UTC(2027, 0, 1, 20, 33, 7)), 'm4a');
+    expect(name).toBe('pass-20270101-203307.m4a');
+  });
+});
+
+describe('formatUtcStart', () => {
+  it('formats the start instant in UTC', () => {
+    expect(formatUtcStart(Date.UTC(2027, 0, 1, 20, 33, 7))).toBe('2027-01-01 20:33:07 UTC');
+  });
+});
+
+describe('withUtcStart', () => {
+  it('rewrites a stop-time recording to the UTC start stamp', () => {
+    const stopAt = Date.UTC(2027, 0, 1, 20, 43, 7);
+    const durationMs = 10 * 60 * 1000;
+    const legacy: SavedRecording = {
+      id: 'legacy',
+      createdAt: stopAt,
+      durationMs,
+      mimeType: 'audio/mp4',
+      filename: 'pass-20270101-214307.m4a',
+      size: 12,
+      blob: new Blob(['x']),
+    };
+
+    const migrated = withUtcStart(legacy);
+    expect(migrated.startedAt).toBe(Date.UTC(2027, 0, 1, 20, 33, 7));
+    expect(migrated.createdAt).toBe(migrated.startedAt);
+    expect(migrated.filename).toBe('pass-20270101-203307.m4a');
+  });
+
+  it('leaves an already migrated recording unchanged', () => {
+    const startedAt = Date.UTC(2027, 0, 1, 20, 33, 7);
+    const current: SavedRecording = {
+      id: 'current',
+      createdAt: startedAt,
+      startedAt,
+      durationMs: 10 * 60 * 1000,
+      mimeType: 'audio/mp4',
+      filename: 'pass-20270101-203307.m4a',
+      size: 12,
+      blob: new Blob(['x']),
+    };
+
+    expect(withUtcStart(current)).toBe(current);
   });
 });

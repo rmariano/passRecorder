@@ -1,5 +1,5 @@
 import './style.css';
-import { extensionForMime, recordingFilename } from './mime';
+import { extensionForMime, formatUtcStart, recordingFilename } from './mime';
 import { PassRecorder } from './recorder';
 import { downloadRecording, formatBytes, formatDuration, shareRecording } from './share';
 import { deleteRecording, listRecordings, saveRecording, type SavedRecording } from './storage';
@@ -104,7 +104,7 @@ async function refreshLibrary(): Promise<void> {
 }
 
 function cardHtml(recording: SavedRecording): string {
-  const when = new Date(recording.createdAt).toLocaleString();
+  const when = formatUtcStart(recording.createdAt);
   return `
     <article class="recording-card" data-id="${recording.id}">
       <div class="recording-meta">
@@ -140,12 +140,13 @@ stopBtn.addEventListener('click', async () => {
   setStatus('Saving recording…', 'live');
   try {
     const finished = await recorder.stop();
-    const createdAt = Date.now();
+    const createdAt = finished.startedAt;
     const extension = extensionForMime(finished.mimeType) || finished.format.extension;
     const filename = recordingFilename(new Date(createdAt), extension);
     const saved: SavedRecording = {
       id: crypto.randomUUID(),
       createdAt,
+      startedAt: createdAt,
       durationMs: finished.durationMs,
       mimeType: finished.mimeType,
       filename,

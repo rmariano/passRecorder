@@ -1,4 +1,4 @@
-const CACHE = 'pass-recorder-v3';
+const CACHE = 'pass-recorder-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './favicon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

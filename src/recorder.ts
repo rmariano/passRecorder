@@ -10,6 +10,7 @@ export interface RecorderSnapshot {
 export interface FinishedRecording {
   blob: Blob;
   mimeType: string;
+  startedAt: number;
   durationMs: number;
   format: RecordingFormat;
 }
@@ -84,7 +85,8 @@ export class PassRecorder {
       throw new Error('Nothing is recording.');
     }
 
-    const durationMs = Date.now() - this.startedAt;
+    const startedAt = this.startedAt;
+    const durationMs = Date.now() - startedAt;
     const blob = await new Promise<Blob>((resolve, reject) => {
       recorder.onerror = () => reject(new Error('Recording failed.'));
       recorder.onstop = () => {
@@ -101,6 +103,7 @@ export class PassRecorder {
     return {
       blob,
       mimeType: blob.type || format.mimeType || 'audio/mp4',
+      startedAt,
       durationMs,
       format,
     };
